@@ -1,0 +1,43 @@
+/* 預設黑底白字 */
+:root {
+  color-scheme: dark;
+  --color-background: #000;
+  --color-text: #fff;
+  --color-muted: #a0a0a0;
+  --color-border: #2e2e2e;
+  --color-hover: #1f1f1f;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-background: #fff;
+  --color-text: #000;
+  --color-muted: #5f5f5f;
+  --color-border: #dcdcdc;
+  --color-hover: #f0f0f0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Noto Sans TC',
+    sans-serif;
+  line-height: 1.5;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}

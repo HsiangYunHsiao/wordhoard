@@ -16,7 +16,8 @@
 
 - `src/router/tabs.ts`：頁籤清單。目前有「單字」、「片語」
 - `src/components/EntryList.vue`：單字與片語共用的清單（虛擬捲動、部分比對搜尋）
-- `src/utils/filterWords.ts`：搜尋邏輯，已預留 `tags` 篩選參數（介面尚未做 filter）
+- `src/utils/filterWords.ts`：搜尋與篩選邏輯（已勾選、標籤、開頭字母）
+- `src/stores/checked.ts`：勾選狀態，刻意只存記憶體，重新整理就清空
 - `src/components/SettingsMenu.vue`：右上角漢堡選單，hover 展開
 - `src/stores/theme.ts`：主題，預設黑底白字，可切換白底黑字
 - `src/data/words.ts`：單字資料，寫死在前端

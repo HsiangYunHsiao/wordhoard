@@ -2,16 +2,29 @@ import type { WordEntry, WordTag } from '@/types/word'
 
 export interface WordQuery {
   text: string
-  /** 預留給標籤篩選：目前介面不會傳入 */
+  /** 符合任一標籤即列出；空陣列代表不篩選 */
   tags?: WordTag[]
+  /** 開頭字母（小寫）；空字串代表不篩選 */
+  letter?: string
+  /** 有給就只列出集合內的項目 */
+  only?: ReadonlySet<string>
 }
 
 /** 部分比對（不分大小寫）；完全相符與開頭相符的排在前面 */
-export function filterWords(words: WordEntry[], { text, tags = [] }: WordQuery): WordEntry[] {
+export function filterWords(
+  words: WordEntry[],
+  { text, tags = [], letter = '', only }: WordQuery,
+): WordEntry[] {
   const keyword = text.trim().toLowerCase()
-  const tagged = tags.length
-    ? words.filter((entry) => tags.some((tag) => entry.tags.includes(tag)))
-    : words
+  const tagged =
+    tags.length || letter || only
+      ? words.filter(
+          (entry) =>
+            (!only || only.has(entry.word)) &&
+            (!letter || entry.word.charAt(0).toLowerCase() === letter) &&
+            (!tags.length || tags.some((tag) => entry.tags.includes(tag))),
+        )
+      : words
   if (!keyword) return tagged
 
   const exact: WordEntry[] = []

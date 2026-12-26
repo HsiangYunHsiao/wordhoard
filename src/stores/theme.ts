@@ -12,6 +12,9 @@ export const useThemeStore = defineStore('theme', () => {
   watchEffect(() => {
     document.documentElement.dataset.theme = theme.value
     localStorage.setItem(STORAGE_KEY, theme.value)
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme.value === 'dark' ? '#000000' : '#ffffff')
   })
 
   function toggle() {

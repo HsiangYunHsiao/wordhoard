@@ -76,6 +76,7 @@ input {
 
 .list {
   flex: 1;
+  overscroll-behavior: contain;
   min-height: 0;
   overflow-y: auto;
   padding-right: 1rem;
@@ -94,9 +95,14 @@ li {
   overflow: hidden;
 }
 
+/* 太長的片語或音標可左右滑動，列高維持固定 */
 .word {
+  min-width: 0;
+  max-width: 100%;
   font-size: 1.05rem;
   white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .kk {
@@ -117,19 +123,17 @@ li {
   white-space: nowrap;
 }
 
+/* 捲到底時，最後一筆不被 iPhone 底部橫條擋住 */
+ul {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 @media (max-width: 640px) {
   li {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
     gap: 0.25rem;
-  }
-
-  /* 音標太長時左右滑動，列高維持固定 */
-  .word {
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 }
 </style>

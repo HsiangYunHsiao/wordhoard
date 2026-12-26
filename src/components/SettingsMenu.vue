@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useThemeStore } from '@/stores/theme'
 
 const themeStore = useThemeStore()
 const open = ref(false)
+const root = ref<HTMLElement | null>(null)
+
+function onPointerDown(event: PointerEvent) {
+  if (!root.value?.contains(event.target as Node)) open.value = false
+}
+
+onMounted(() => document.addEventListener('pointerdown', onPointerDown))
+onUnmounted(() => document.removeEventListener('pointerdown', onPointerDown))
 
 function onFocusOut(event: FocusEvent) {
   const menu = event.currentTarget as HTMLElement
@@ -13,6 +21,7 @@ function onFocusOut(event: FocusEvent) {
 
 <template>
   <div
+    ref="root"
     class="settings"
     @mouseenter="open = true"
     @mouseleave="open = false"
@@ -58,9 +67,9 @@ button {
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  width: 40px;
-  height: 40px;
-  padding: 0 9px;
+  width: 44px;
+  height: 44px;
+  padding: 0 11px;
 }
 
 .hamburger span {

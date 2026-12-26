@@ -18,7 +18,7 @@ import { tabs } from '@/router/tabs'
 }
 
 .tabs a {
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 1.1rem;
   color: var(--color-muted);
   text-decoration: none;
   border-bottom: 2px solid transparent;

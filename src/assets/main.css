@@ -34,6 +34,8 @@ body {
     'Noto Sans TC',
     sans-serif;
   line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #app {

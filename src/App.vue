@@ -24,7 +24,8 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 1rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.5rem
+    max(1rem, env(safe-area-inset-left));
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -36,6 +37,6 @@ main {
   width: 100%;
   max-width: 2000px;
   margin: 0 auto;
-  padding: 1rem 1rem 0;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
 }
 </style>

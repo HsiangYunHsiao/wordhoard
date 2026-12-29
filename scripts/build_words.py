@@ -14,6 +14,7 @@ from pathlib import Path
 from pypdf import PdfReader
 
 import kk
+import plurals
 
 NGSL = "https://www.newgeneralservicelist.com/s/"
 LTTC = "https://www.lttc.ntu.edu.tw/resources/GEPT/"
@@ -34,6 +35,7 @@ SOURCES = {
     "gmat.json": "https://api.github.com/gists/7635e1dcac2601f4793f5243d2b3c96b",
     "freq.txt": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_full.txt",
     "cmudict.dict": "https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict",
+    "wordnet.zip": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip",
     "ecdict.csv": "https://raw.githubusercontent.com/skywind3000/ECDICT/master/ecdict.csv",
     "varcon.txt": "https://raw.githubusercontent.com/en-wl/wordlist/v1/varcon/varcon.txt",
 }
@@ -244,6 +246,10 @@ def main() -> None:
         "GRE": gre | basic,
     }
 
+    # add_toefl.py 從公開托福字表收集的字
+    collected = read(Path(__file__).parent / "toefl_words.txt").split()
+    exams["TOEFL"] = exams["TOEFL"] | set(collected)
+
     slang = set(SLANG.split())
     extra = set(EXTRA.split())
     us_vocab = {w for w in US_VOCAB.split() if "_" not in w}
@@ -331,6 +337,10 @@ def main() -> None:
         if (word in us_spelling and word.removesuffix("s") not in NOT_US) or word in us_vocab or (word.endswith("s") and word[:-1] in us_vocab):
             labels.append(US)
         entries.append((word, labels))
+
+    # 補齊之後才剔除單純複數，且不再回補
+    dropped = plurals.plain_plurals([w for w, _ in entries], folder / "wordnet.zip")
+    entries = [(w, labels) for w, labels in entries if w not in dropped]
 
     # 詞形變化 → 原形，用來推算字典缺少的發音
     lemma_of = {}

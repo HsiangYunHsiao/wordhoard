@@ -16,7 +16,7 @@
 
 - `src/router/tabs.ts`：頁籤清單。目前有「單字」、「片語」
 - `src/components/EntryList.vue`：單字與片語共用的清單（虛擬捲動、部分比對搜尋）
-- `src/utils/filterWords.ts`：搜尋與篩選邏輯（已勾選、標籤、開頭字母）
+- `src/utils/filterWords.ts`：搜尋與篩選邏輯（已勾選、標籤與子分類、開頭字母）
 - `src/stores/checked.ts`：勾選狀態，刻意只存記憶體，重新整理就清空
 - `src/components/SettingsMenu.vue`：右上角漢堡選單，hover 展開
 - `src/stores/theme.ts`：主題，預設黑底白字，可切換白底黑字
@@ -57,3 +57,8 @@ KK 音標由 `scripts/kk.py` 從 CMUdict 轉換。查不到、也無法由原形
 - 不屬於任何考試的字 `tags: []`，不另設「生活」標籤
 - GMAT 沒有完整字表，目前多半是推估
 - `scripts/toefl_words.txt` 是從公開托福／TPO 字表收集的字（含專有名詞與學科詞彙），一律掛 `TOEFL`。更新方式見 `scripts/add_toefl.py`。不使用外洩考題
+- 子分類放在 `subtags` 欄位，母子關係定義在 `src/types/word.ts` 的 `SUB_TAGS`，字表檔名定義在 `scripts/sublists.py`。子分類字表的字一律收錄並掛 `TOEFL`，不受英式拼法與複數規則剔除
+  - `紅寶書`（紅色）：`scripts/toefl_book_words.txt`，紙本《TOEFL iBT 字彙紅寶書》索引的 3,598 字
+  - `聖經`（藍色）：`scripts/toefl_bible_words.txt`，使用者手打提供
+- 使用者給新字時：加進對應字表，再跑 `python3 scripts/add_toefl.py - <參考資料夾>`（需要 `words.txt`、`varcon.txt`、`cmudict.dict`、`wordnet.zip`）
+- 介面上只有勾選母分類時，才出現子分類篩選按鈕與列上的子分類標籤（排在所有母分類的最左側）

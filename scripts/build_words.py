@@ -15,6 +15,7 @@ from pypdf import PdfReader
 
 import kk
 import plurals
+import sublists
 
 NGSL = "https://www.newgeneralservicelist.com/s/"
 LTTC = "https://www.lttc.ntu.edu.tw/resources/GEPT/"
@@ -248,7 +249,10 @@ def main() -> None:
 
     # add_toefl.py 從公開托福字表收集的字
     collected = read(Path(__file__).parent / "toefl_words.txt").split()
-    exams["TOEFL"] = exams["TOEFL"] | set(collected)
+    # 子分類字表的字：一定收，不受英式拼法與複數規則剔除
+    lists = sublists.load()
+    listed = set().union(*lists.values())
+    exams["TOEFL"] = exams["TOEFL"] | set(collected) | listed
 
     slang = set(SLANG.split())
     extra = set(EXTRA.split())
@@ -306,7 +310,7 @@ def main() -> None:
 
     def excluded(word: str) -> bool:
         return (
-            word in british
+            (word in british and word not in listed)
             or word in BLOCK
             or bool(re.fullmatch(r"[ivxl]{2,}", word))
             or (len(word) == 1 and word not in ("a", "I"))
@@ -340,7 +344,7 @@ def main() -> None:
 
     # 補齊之後才剔除單純複數，且不再回補
     dropped = plurals.plain_plurals([w for w, _ in entries], folder / "wordnet.zip")
-    entries = [(w, labels) for w, labels in entries if w not in dropped]
+    entries = [(w, labels) for w, labels in entries if w not in dropped - listed]
 
     # 詞形變化 → 原形，用來推算字典缺少的發音
     lemma_of = {}
@@ -355,13 +359,16 @@ def main() -> None:
     sounds = {word: kk.transcribe(word, lemma_of.get(word), cmu) for word, _ in entries}
     print("kk", sum(bool(s) for s in sounds.values()))
 
+    marks = sublists.mark(dict(entries), lists)
+
     rows = []
     for word, labels in entries:
         quoted = f'"{word}"' if "'" in word else f"'{word}'"
         label_list = ", ".join(f"'{label}'" for label in labels)
         sound_list = ", ".join(f"'{sound}'" for sound in sounds[word])
         kk_field = f"kk: [{sound_list}], " if sound_list else ""
-        rows.append(f"  {{ word: {quoted}, {kk_field}tags: [{label_list}] }},")
+        subtags = sublists.field(marks.get(word, []))
+        rows.append(f"  {{ word: {quoted}, {kk_field}tags: [{label_list}]{subtags} }},")
 
     # 分段輸出：單一陣列太大時 TypeScript 無法做型別檢查
     lines = ["// 由 scripts/build_words.py 產生", "import type { WordEntry } from '@/types/word'"]

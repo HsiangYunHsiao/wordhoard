@@ -11,6 +11,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import sublists
+
 # WordNet 沒收、但複數形有自己意思或只用複數的字，以及長得像複數的功能詞
 KEEP = set("""
 alas always amends arrears barracks belongings binoculars briefs brains britches clothes congratulations
@@ -25,7 +27,6 @@ returns rights sayings scales securities shackles shortcomings smarts sorts spoi
 suspenders sweets trainers valuables refreshments
 digs dibs kudos lodgings sweats threads wheels bangs heads tails movies manners customs arms
 """.split())
-
 
 def wordnet(path: Path) -> tuple[set[str], set[str]]:
     """回傳（名詞、所有詞性的詞目）。"""
@@ -72,6 +73,8 @@ def main() -> None:
     pattern = re.compile(r"""^  \{ word: (["'])(.*?)\1, """)
     rows = [(line, m[2] if (m := pattern.match(line)) else None) for line in lines]
     removed = plain_plurals([w for _, w in rows if w], Path(sys.argv[1]))
+    # 子分類字表的字一律保留
+    removed -= set().union(*sublists.load().values())
     target.write_text(
         "".join(f"{line}\n" for line, word in rows if word not in removed), encoding="utf-8"
     )

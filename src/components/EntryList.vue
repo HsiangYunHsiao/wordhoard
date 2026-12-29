@@ -3,7 +3,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useVirtualList } from '@/composables/useVirtualList'
 import { useCheckedStore } from '@/stores/checked'
-import type { WordEntry, WordTag } from '@/types/word'
+import { SUB_TAGS, type WordEntry, type WordSubTag, type WordTag } from '@/types/word'
 import { filterWords } from '@/utils/filterWords'
 
 const props = defineProps<{
@@ -18,13 +18,30 @@ const text = ref('')
 const checkedStore = useCheckedStore()
 const checkedOnly = ref(false)
 const selectedTags = ref<WordTag[]>([])
+const selectedSubTags = ref<WordSubTag[]>([])
 const letter = ref('')
 const LETTERS = [...'abcdefghijklmnopqrstuvwxyz']
+
+// 只有選了母分類，才提供它的子分類
+const subTagOptions = computed(() => selectedTags.value.flatMap((tag) => SUB_TAGS[tag] ?? []))
+
+// 取消母分類時一併取消子分類，避免下次勾選時沿用看不見的條件
+watch(subTagOptions, (options) => {
+  if (selectedSubTags.value.some((sub) => !options.includes(sub))) {
+    selectedSubTags.value = selectedSubTags.value.filter((sub) => options.includes(sub))
+  }
+})
+
+/** 已選母分類底下、這個項目所屬的子分類；顯示在所有母分類左側 */
+function subTagsOf(entry: WordEntry): WordSubTag[] {
+  return subTagOptions.value.filter((sub) => entry.subtags?.includes(sub))
+}
 
 const results = computed(() =>
   filterWords(props.entries, {
     text: text.value,
     tags: selectedTags.value,
+    subtags: selectedSubTags.value,
     letter: letter.value,
     only: checkedOnly.value ? checkedStore.of(props.noun) : undefined,
   }),
@@ -36,6 +53,7 @@ const filtering = computed(
 function clearFilters() {
   checkedOnly.value = false
   selectedTags.value = []
+  selectedSubTags.value = []
   letter.value = ''
 }
 
@@ -67,7 +85,7 @@ const { container, visible, totalHeight, offset, onScroll, scrollToTop } = useVi
 )
 
 // 勾選本身不應讓清單跳回頂端，所以只看篩選條件
-watch([text, checkedOnly, selectedTags, letter], scrollToTop)
+watch([text, checkedOnly, selectedTags, selectedSubTags, letter], scrollToTop)
 </script>
 
 <template>
@@ -90,6 +108,13 @@ watch([text, checkedOnly, selectedTags, letter], scrollToTop)
         </option>
       </select>
       <button v-if="filtering" type="button" class="clear" @click="clearFilters">清除篩選</button>
+    </div>
+
+    <div v-if="subTagOptions.length" class="filters" role="group" aria-label="子分類">
+      <label v-for="item in subTagOptions" :key="item" class="chip">
+        <input v-model="selectedSubTags" type="checkbox" :value="item" />
+        {{ item }}
+      </label>
     </div>
 
     <p class="count">{{ results.length.toLocaleString() }} 個{{ noun }}</p>
@@ -120,6 +145,7 @@ watch([text, checkedOnly, selectedTags, letter], scrollToTop)
                 <template v-else>{{ entry.word }}</template>
               </span>
               <span class="tags">
+                <span v-for="item in subTagsOf(entry)" :key="item" class="tag sub" :data-sub="item">{{ item }}</span>
                 <span v-for="tag in entry.tags" :key="tag" class="tag">{{ tag }}</span>
               </span>
             </div>
@@ -290,6 +316,9 @@ ul > li {
 .tags {
   display: flex;
   gap: 0.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tag {
@@ -299,6 +328,18 @@ ul > li {
   border: 1px solid var(--color-border);
   border-radius: 4px;
   white-space: nowrap;
+}
+
+.tag.sub {
+  border-color: currentColor;
+}
+
+.tag.sub[data-sub='紅寶書'] {
+  color: var(--color-subtag-red);
+}
+
+.tag.sub[data-sub='聖經'] {
+  color: var(--color-subtag-blue);
 }
 
 /* 捲到底時，最後一筆不被 iPhone 底部橫條擋住 */

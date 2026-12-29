@@ -6,6 +6,8 @@
   --color-muted: #a0a0a0;
   --color-border: #2e2e2e;
   --color-hover: #1f1f1f;
+  --color-subtag-red: #ff6b6b;
+  --color-subtag-blue: #4dabf7;
 }
 
 :root[data-theme='light'] {
@@ -15,6 +17,8 @@
   --color-muted: #5f5f5f;
   --color-border: #dcdcdc;
   --color-hover: #f0f0f0;
+  --color-subtag-red: #c92a2a;
+  --color-subtag-blue: #1864ab;
 }
 
 *,
